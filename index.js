@@ -1,5 +1,5 @@
-const { SCRAPE_IT_CLOUD_API_URL, SCRAPE_IT_CLOUD_API_ENDPOINT } = require('./const');
-const { doRequest } = require('./utils/http');
+const { GOOGLE_MAPS_SEARCH_API } = require('./consts');
+const { buildQuery, doRequest } = require('./utils/http');
 
 // Old parameter names (keyword, country, domain: 'com') still work
 const toApiParams = ({ keyword, country, ...params }) => {
@@ -20,13 +20,10 @@ const toApiParams = ({ keyword, country, ...params }) => {
   return result;
 };
 
-class ScrapeitCloud {
+class GoogleMapsAPI {
   /**
-     *
-     * @param {apiKey} apiKey - Scrapeit Cloud API Key
-     * @throws {Error}
-     *
-     */
+   * @param {string} apiKey - HasData API key
+   */
   constructor(apiKey = null) {
     if (!apiKey) {
       throw new Error('API Key is not provided');
@@ -35,51 +32,17 @@ class ScrapeitCloud {
     this.apiKey = apiKey;
   }
 
-  /**
-     *
-     * @param {params} params - Scrapeit Cloud API Params
-     * @throws {Error}
-     * @returns {object} Scrapeit Cloud API Response
-     *
-     */
   async scrape(params) {
-    const responseBody = await doRequest(
-      `${SCRAPE_IT_CLOUD_API_URL}${SCRAPE_IT_CLOUD_API_ENDPOINT}`,
-      {
-        'x-api-key': this.apiKey,
-      },
-      {
-        ...toApiParams(params),
-        source: 'nodejs_sdk'
-      }
-    );
+    const query = buildQuery({ ...toApiParams(params), source: 'nodejs_sdk' });
 
-    let result = {};
-
-    try {
-      result = JSON.parse(responseBody);
-    } catch (e) {
-      result = responseBody;
-    }
-
-    if (result.status === 'ok') {
-      return result.scrapingResult;
-    }
+    const result = await doRequest(`${GOOGLE_MAPS_SEARCH_API}?${query}`, { apiKey: this.apiKey });
 
     if (result.error) {
       throw new Error(result.error);
-    }
-
-    // HasData API errors: 401 { message }, 422 { errors }
-    const isApiError = !result.requestMetadata && (result.message || result.errors);
-
-    if (result.status === 'error' || isApiError) {
-      const message = result.message || 'Request failed';
-      throw new Error(`${message}: ${JSON.stringify(result.errors || {})}`);
     }
 
     return result;
   }
 }
 
-module.exports = ScrapeitCloud;
+module.exports = GoogleMapsAPI;
