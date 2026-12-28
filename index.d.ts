@@ -1,26 +1,28 @@
-declare type ScrapeitCloudAPIParams = {
-  keyword: string,
-  country: string,
-  domain: string,
-  start?: number,
-  ll?: string
-}
-
-declare type Pagination = {
-  currentPage: number,
-  nextPage: number|null
-}
-
-declare type ScrapeitCloudAPIResponse = {
-  pagination: Pagination,
-  locals: Array<any>,
-}
-
-declare class ScrapeitCloud {
-  private readonly apiKey: string;
+declare class GoogleMapsAPI {
   constructor(apiKey: string);
 
-  scrape(params: ScrapeitCloudAPIParams): Promise<ScrapeitCloudAPIResponse>;
+  scrape(params: GoogleMapsAPI.SearchParams): Promise<GoogleMapsAPI.SearchResponse>;
 }
 
-export default ScrapeitCloud;
+declare namespace GoogleMapsAPI {
+  type SearchParams = {
+    q?: string
+    /** Old name of q */
+    keyword?: string
+    gl?: string
+    /** Old name of gl */
+    country?: string
+    hl?: string
+    domain?: string
+    start?: number
+    ll?: string
+  }
+
+  type SearchResponse = {
+    requestMetadata: Record<string, any>
+    localResults?: Array<Record<string, any>>
+    [key: string]: any
+  }
+}
+
+export = GoogleMapsAPI;
